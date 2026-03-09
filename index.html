@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản đồ Hành chính Nam Trung Bộ & Tây Nguyên Mới</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --secondary-color: #1976d2;
+            --accent-color: #fbc02d;
+            --text-dark: #2c3e50;
+            --bg-light: #f4f7f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        #main-container {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        #map {
+            flex: 1;
+            z-index: 1;
+        }
+
+        #info-panel {
+            width: 380px;
+            background: white;
+            padding: 25px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .img-box {
+            width: 100%;
+            height: 220px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 3px solid #eee;
+            background-color: #f0f0f0;
+        }
+
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h2 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .desc-text {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .data-table {
+            width: 100%;
+            border-spacing: 0;
+            margin-top: 10px;
+        }
+
+        .data-table tr td {
+            padding: 10px 5px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        .label {
+            font-weight: 700;
+            color: #777;
+            width: 35%;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            #main-container { flex-direction: column-reverse; }
+            #info-panel { width: 100%; height: 45%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Bản đồ Nam Trung Bộ & Tây Nguyên</h1>
+        <p>Hợp nhất đơn vị hành chính & Khẳng định chủ quyền biển đảo Việt Nam</p>
+    </header>
+
+    <div id="main-container">
+        <div id="map"></div>
+
+        <div id="info-panel">
+            <!-- Overview Card -->
+            <div id="overview" class="card active">
+                <h2>Thông tin tổng quan</h2>
+                <div class="img-box">
+                    <img src="https://images.unsplash.com/photo-1559592443-7f87a79f6544?auto=format&fit=crop&q=80&w=500" alt="Cảnh quan miền Trung">
+                </div>
+                <p class="desc-text">
+                    Vùng Duyên hải Nam Trung Bộ và Tây Nguyên hiện nay được tinh gọn thành các đơn vị hành chính lớn. Khu vực này đóng vai trò là cửa ngõ giao thương quốc tế quan trọng của Việt Nam.
+                </p>
+                <table class="data-table">
+                    <tr><td class="label">Vị trí</td><td>Miền Trung & Tây Nguyên</td></tr>
+                    <tr><td class="label">Biển đảo</td><td>Quần đảo Hoàng Sa & Trường Sa</td></tr>
+                    <tr><td class="label">Phía Bắc</td><td>Bắc Trung Bộ</td></tr>
+                    <tr><td class="label">Phía Đông</td><td>Biển Đông Việt Nam</td></tr>
+                    <tr><td class="label">Phía Nam</td><td>Đông Nam Bộ</td></tr>
+                </table>
+                <div class="badge-group">
+                    <span class="tag">Chủ quyền Biển Đảo</span>
+                    <span class="tag">Liên kết Rừng - Biển</span>
+                </div>
+            </div>
+
+            <!-- Detail Card -->
+            <div id="detail" class="card">
+                <button class="back-btn" onclick="showOverview()">← Trở lại tổng quan</button>
+                <h2 id="title-name">Thông tin</h2>
+                <div class="img-box">
+                    <img id="detail-img" src="" alt="Hình ảnh minh họa địa phương">
+                </div>
+                <p class="desc-text" id="detail-desc"></p>
+                <table class="data-table">
+                    <tr><td class="label" id="label-extra">Thành phần</td><td id="data-merge"></td></tr>
+                    <tr><td class="label">Vị trí/Trung tâm</td><td id="data-center"></td></tr>
+                    <tr><td class="label">Đặc trưng</td><td id="data-feat"></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const mergedData = {
+            "danang": {
+                name: "Thành phố Đà Nẵng (Mới)",
+                merge: "TP. Đà Nẵng + Tỉnh Quảng Nam",
+                center: "Quận Hải Châu, Đà Nẵng",
+                desc: "Cực tăng trưởng kinh tế chủ đạo của miền Trung Việt Nam.",
+                feat: "Phố cổ Hội An, Bà Nà Hills, Cảng Tiên Sa",
+                img: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&q=80&w=500",
+                coord: [15.8, 108.2]
+            },
+            "quangngai": {
+                name: "Tỉnh Quảng Ngãi (Mới)",
+                merge: "Tỉnh Quảng Ngãi + Tỉnh Kon Tum",
+                center: "TP. Quảng Ngãi",
+                desc: "Kết nối vùng cao nguyên Măng Đen với dải duyên hải và huyện đảo Lý Sơn.",
+                feat: "Đảo Lý Sơn, Măng Đen, Lọc dầu Dung Quất",
+                img: "https://images2.thanhnien.vn/528068263637045248/2025/4/21/san-bay-2-1745222424844110212095.jpg",
+                coord: [14.8, 108.5]
+            },
+            "gialai": {
+                name: "Tỉnh Gia Lai (Mới)",
+                merge: "Tỉnh Gia Lai + Tỉnh Bình Định",
+                center: "TP. Quy Nhơn",
+                desc: "Hợp nhất vùng đất võ Bình Định và cao nguyên Gia Lai.",
+                feat: "Biển Quy Nhơn, Thủy điện Yaly, Tháp Bánh Ít",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSojX78uH4_EJnn2R1oqLDUILY2450rCx1IUw&s",
+                coord: [13.9, 108.8]
+            },
+            "daklak": {
+                name: "Tỉnh Đắk Lắk (Mới)",
+                merge: "Tỉnh Đắk Lắk + Tỉnh Phú Yên",
+                center: "TP. Buôn Ma Thuột",
+                desc: "Thủ phủ cà phê kết hợp với vùng duyên hải xinh đẹp Phú Yên.",
+                feat: "Hồ Lắk, Ghềnh Đá Đĩa, Mũi Điện",
+                img: "https://cdn.tgdd.vn/Files/2023/10/13/1551691/du-lich-dak-lak-cam-nang-du-lich-va-30-dia-diem-dep-hap-dan-202310181339328836.jpg",
+                coord: [13.0, 108.5]
+            },
+            "khanhhoa": {
+                name: "Tỉnh Khánh Hòa (Mới)",
+                merge: "Tỉnh Khánh Hòa + Tỉnh Ninh Thuận",
+                center: "TP. Nha Trang",
+                desc: "Vùng kinh tế biển trọng điểm và du lịch đẳng cấp quốc tế.",
+                feat: "Vịnh Nha Trang, Vịnh Vĩnh Hy, Tháp Bà Ponagar",
+                img: "https://media.baovanhoa.vn/zoom/1000/Uploaded/hoangxuanhuong/2025_07_09/1_SELD.jpg",
+                coord: [12.0, 109.1]
+            },
+            "lamdong": {
+                name: "Tỉnh Lâm Đồng (Mới)",
+                merge: "Lâm Đồng + Đắk Nông + Bình Thuận",
+                center: "TP. Đà Lạt",
+                desc: "Đơn vị hành chính lớn nhất khu vực, tích hợp du lịch cao nguyên và biển.",
+                feat: "Đà Lạt, Mũi Né, Hồ Tà Đùng",
+                img: "https://travel-bus-files.s3.ap-southeast-1.amazonaws.com/images/dc2c5d0d-fe20-45eb-8fe3-07fb187d041c.jpeg",
+                coord: [11.3, 108.3]
+            },
+            "hoangsa": {
+                name: "Quần đảo Hoàng Sa",
+                merge: "Huyện đảo Hoàng Sa (TP. Đà Nẵng)",
+                center: "Biển Đông Việt Nam",
+                desc: "Quần đảo san hô nằm ở phía Bắc Biển Đông, thuộc chủ quyền thiêng liêng của Việt Nam.",
+                feat: "Đảo Hoàng Sa, Đảo Phú Lâm",
+                img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Paracel_Islands_in_South_China_Sea.svg/1024px-Paracel_Islands_in_South_China_Sea.svg.png",
+                coord: [16.5, 112.0],
+                isIsland: true
+            },
+            "truongsa": {
+                name: "Quần đảo Trường Sa",
+                merge: "Huyện đảo Trường Sa (Tỉnh Khánh Hòa)",
+                center: "Biển Đông Việt Nam",
+                desc: "Quần đảo bao gồm nhiều đảo đá và bãi san hô, là pháo đài tiền tiêu của Tổ quốc.",
+                feat: "Đảo Trường Sa, Đảo Sinh Tồn, Song Tử Tây",
+                img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Spratly_Islands_in_South_China_Sea.svg/1024px-Spratly_Islands_in_South_China_Sea.svg.png",
+                coord: [10.0, 114.5],
+                isIsland: true
+            }
+        };
+
+        // Initialize Map
+        const map = L.map('map').setView([13.0, 111.0], 6);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add markers and interactive areas
+        Object.keys(mergedData).forEach(id => {
+            const data = mergedData[id];
+            
+            const marker = L.circleMarker(data.coord, {
+                radius: data.isIsland ? 12 : 18, 
+                fillColor: data.isIsland ? "#fbc02d" : "#d32f2f",
+                color: "#fff",
+                weight: 3,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(map);
+
+            marker.bindTooltip(data.name, {
+                permanent: data.isIsland, // Always show island names
+                direction: 'top',
+                offset: [0, -10]
+            });
+
+            marker.on('click', () => {
+                showDetail(id);
+                map.flyTo(data.coord, data.isIsland ? 7 : 8);
+            });
+
+            marker.on('mouseover', function() {
+                this.setStyle({ radius: data.isIsland ? 15 : 22, weight: 4 });
+            });
+
+            marker.on('mouseout', function() {
+                this.setStyle({ radius: data.isIsland ? 12 : 18, weight: 3 });
+            });
+        });
+
+        function showDetail(id) {
+            const data = mergedData[id];
+            document.getElementById('overview').classList.remove('active');
+            const detailCard = document.getElementById('detail');
+            detailCard.classList.add('active');
+
+            document.getElementById('title-name').innerText = data.name;
+            document.getElementById('detail-img').src = data.img;
+            document.getElementById('detail-desc').innerText = data.desc;
+            document.getElementById('data-merge').innerText = data.merge;
+            document.getElementById('data-center').innerText = data.center;
+            document.getElementById('data-feat').innerText = data.feat;
+            
+            document.getElementById('label-extra').innerText = data.isIsland ? "Trực thuộc" : "Thành phần";
+        }
+
+        function showOverview() {
+            document.getElementById('detail').classList.remove('active');
+            document.getElementById('overview').classList.add('active');
+            map.flyTo([13.0, 111.0], 6);
+        }
+
+    </script>
+</body>
+</html>
